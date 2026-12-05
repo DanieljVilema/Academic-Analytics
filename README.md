@@ -1,122 +1,89 @@
-# Registro de Actividades Estudiantiles
+# Academic Analytics & Automated Institutional Reporting Platform
 
-Sistema local para registrar estudiantes, clases, actividades/preguntas, puntajes y totales. Está pensado para ejecutarse sin internet desde una computadora local.
+An offline-first classroom assessment registry and automated ETL reporting platform designed to measure student computational thinking gains across pre-test and post-test evaluations and generate standardized Word (`.docx`) and PDF institutional audit reports.
 
-## Inicio rápido
+## Key Capabilities
 
-1. Instalá Node.js si la computadora no lo tiene.
-2. Abrí una terminal en la carpeta del proyecto.
-3. Ejecutá:
+- **Zero-Internet Local Server (`server.js`):** Native Node.js HTTP server (`http://localhost:3000`) with local JSON file persistence (`data/db.json`) so educators can manage rosters and scores in offline classrooms.
+- **Optional Cloud Deployment (`api/data.js`, `supabase/schema.sql`, `vercel.json`):** Supports serverless deployment on Vercel backed by Supabase when online synchronization is desired.
+- **Classroom & Assessment Management (`paginas/`):**
+  - Create, edit, and organize classes (`Clase 1`, `Clase 2`, etc.) with custom max scores per activity.
+  - Register students individually or via bulk import, record activity grades with automatic total calculation, and export class gradebooks as Excel-compatible CSVs.
+  - Export and import full JSON backups directly from the UI.
+- **Automated Node.js + Python ETL Reporting Pipeline (`scripts/`):**
+  - `scripts/process_test_data.js` ingests raw Excel evaluation workbooks (`xlsx`), grades pre-test vs. post-test answer keys, and outputs structured analytics (`data/test_results_paralelo_b.json`).
+  - `scripts/generate_docx_report.py` (`python-docx`) compiles the processed metrics into standardized institutional Word/PDF audit reports.
 
-   ```bash
-   npm start
-   ```
+## Tech Stack
 
-4. Abrí en el navegador:
-
-   ```text
-   http://localhost:3000
-   ```
-
-5. Usá la página principal para registrar estudiantes y clases.
-6. Entrá a una clase para registrar actividades, puntajes y exportar CSV.
-
-## Qué cubre el sistema
-
-| Necesidad | Estado |
+| Layer | Technologies |
 |---|---|
-| Funcionar sin internet | Cubierto con servidor local Node.js. |
-| Estudiantes compartidos para todas las clases | Cubierto. Los estudiantes se registran una sola vez. |
-| Clases tipo `Clase 1`, `Clase 2` | Cubierto. Se pueden crear, modificar y eliminar. |
-| Actividades/preguntas por clase | Cubierto. Cada clase tiene sus propias actividades. |
-| Puntaje máximo por actividad | Cubierto. Se define al crear o modificar la actividad. |
-| Puntaje por estudiante y actividad | Cubierto desde la tabla de cada clase. |
-| Total por estudiante | Cubierto. Se calcula automáticamente. |
-| Tabla visible aunque no haya actividades | Cubierto. La página de clase muestra estudiantes aunque no existan actividades. |
-| Páginas HTML reales | Cubierto: `paginas/index.html` y `paginas/clase.html`. |
-| Persistencia en archivo | Cubierto con `data/db.json`. |
-| Exportar para Excel | Cubierto con CSV por clase. |
+| Backend Server | Node.js (>= 20, Native HTTP Server) |
+| Frontend UI | Vanilla JavaScript (ES Modules), HTML5, CSS3 |
+| ETL & Reporting | Node.js (`xlsx` / SheetJS), Python 3 (`python-docx`) |
+| Optional Cloud Sync | Vercel Serverless Functions, Supabase (`@supabase/supabase-js`) |
 
-## Uso del sistema
+## Quick Start (Offline Local Mode)
 
-### Página principal
-
-Desde `http://localhost:3000` podés:
-
-- crear, modificar y eliminar clases;
-- registrar estudiantes;
-- cargar estudiantes en bloque, uno por línea;
-- modificar o eliminar estudiantes;
-- exportar o importar un respaldo JSON.
-
-### Página de clase
-
-Al ingresar a una clase podés:
-
-- ver todos los estudiantes registrados;
-- agregar actividades o preguntas;
-- modificar o eliminar actividades;
-- ingresar puntajes por estudiante;
-- ver el total calculado automáticamente;
-- exportar la clase actual como CSV compatible con Excel.
-
-Si modificás el puntaje máximo de una actividad y alguna nota queda por encima del nuevo máximo, el sistema la ajusta al nuevo máximo.
-
-## Persistencia y respaldos
-
-Los datos se guardan en:
-
-```text
-data/db.json
-```
-
-Ese archivo se crea automáticamente al iniciar el servidor y no se sube a Git.
-
-Para respaldo manual:
-
-- usá **Exportar respaldo** para descargar todos los datos como JSON;
-- usá **Importar respaldo** para restaurar ese JSON;
-- copiá `data/db.json` si querés respaldar directamente el archivo de datos.
-
-## Estructura del proyecto
-
-```text
-index.html                 # redirige a la página principal
-server.js                  # servidor local y API de persistencia
-package.json               # scripts npm
-data/
-  db.example.json          # ejemplo de estructura de datos
-  db.json                  # datos reales generados localmente
-paginas/
-  index.html               # página principal
-  clase.html               # página de detalle de clase
-src/
-  css/
-    styles.css
-  js/
-    app.js
-    backup.js
-    class-detail.js
-    classes.js
-    storage.js
-    students.js
-    utils.js
-```
-
-## Comandos útiles
+1. Ensure **Node.js 20+** is installed.
+2. Install dependencies and start the local server:
 
 ```bash
+git clone https://github.com/DanieljVilema/Academic-Analytics.git
+cd Academic-Analytics
+npm install
 npm start
 ```
 
-Inicia el sistema en `http://localhost:3000`.
+3. Open in your browser:
 
-```bash
-npm run check
+```text
+http://localhost:3000
 ```
 
-Verifica la sintaxis de `server.js`.
+> **Note:** Do not serve this app via VS Code Live Server if you want edits saved to disk — Live Server only serves static files and does not run the `/api/data` persistence endpoint provided by `npm start`.
 
-## Nota sobre Live Server
+## Automated ETL & Report Generation
 
-VS Code Live Server sirve archivos estáticos, pero no guarda en `data/db.json` porque no ejecuta la API `/api/data`. Para usar persistencia en archivo, usá `npm start`.
+To re-run the pre/post-test evaluation ETL pipeline and regenerate the institutional report:
+
+```bash
+# 1. Process raw Excel evaluation sheets into structured JSON
+node scripts/process_test_data.js
+
+# 2. Generate formatted Word (.docx) institutional report (requires python-docx)
+pip install python-docx
+python scripts/generate_docx_report.py
+```
+
+## Project Structure
+
+```text
+Academic-Analytics/
+├── index.html                 # Entry redirect to main application view
+├── server.js                  # Local Node.js HTTP server & /api/data persistence
+├── package.json               # Node.js >=20 config & dependencies (@supabase/supabase-js, xlsx)
+├── vercel.json                # Optional Vercel deployment config
+├── api/
+│   └── data.js                # Serverless Supabase data endpoint
+├── supabase/
+│   └── schema.sql             # Database schema for optional cloud mode
+├── data/
+│   ├── db.example.json        # Example gradebook data structure
+│   ├── db.json                # Local classroom database
+│   └── test_results_paralelo_b.json
+├── paginas/
+│   ├── index.html             # Classes & main overview
+│   ├── clase.html             # Per-class activity & grading matrix
+│   ├── dashboard.html         # Visual analytics dashboard
+│   ├── estudiantes.html       # Student roster management
+│   └── informe-resultados.html# Institutional results summary view
+├── scripts/
+│   ├── process_test_data.js   # Excel pre/post-test ETL processor
+│   ├── generate_docx_report.py# Automated Word (.docx) audit report generator
+│   ├── sync_default_data.js   # Default dataset synchronization helper
+│   └── update_db.js           # Database update script
+└── src/
+    ├── css/                   # Stylesheets (styles, dashboard, layout, report)
+    └── js/                    # Modular client logic (app, backup, class-detail, dashboard, report, storage, students)
+```
